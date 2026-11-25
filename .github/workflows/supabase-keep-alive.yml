@@ -1,0 +1,25 @@
+name: Supabase Keep Alive - Templo Betel
+
+on:
+    schedule:
+        - cron: "0 15 */3 * *"
+    workflow_dispatch:
+
+jobs:
+    ping-supabase:
+        runs-on: ubuntu-latest
+        steps:
+            - name: Invocar funcion ping_db en Supabase
+              env:
+                  SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+                  SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+              run: |
+                  set -euo pipefail
+                  curl --fail --silent --show-error \
+                    -X POST "${SUPABASE_URL}/rest/v1/rpc/ping_db" \
+                    -H "apikey: ${SUPABASE_SERVICE_ROLE_KEY}" \
+                    -H "Authorization: Bearer ${SUPABASE_SERVICE_ROLE_KEY}" \
+                    -H "Content-Type: application/json" \
+                    -d "{}"
+                  echo ""
+                  echo "Latido enviado correctamente a Supabase."
