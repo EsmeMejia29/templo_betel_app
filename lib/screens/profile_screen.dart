@@ -42,6 +42,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   
   bool _isLoginMode = true;
   bool _isLoading = false;
+  bool _obscurePassword = true;
   String _displayName = "Usuario";
   bool _isAuthHandled = false;
 
@@ -406,12 +407,24 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               
                               TextFormField(
                                 controller: _passwordController,
-                                decoration: const InputDecoration(
+                                decoration: InputDecoration(
                                   labelText: "Contraseña",
-                                  prefixIcon: Icon(Icons.lock_outline),
-                                  border: OutlineInputBorder(),
+                                  prefixIcon: const Icon(Icons.lock_outline),
+                                  border: const OutlineInputBorder(),
+                                  suffixIcon: IconButton(
+                                    icon: Icon(
+                                      _obscurePassword
+                                          ? Icons.visibility_off_outlined
+                                          : Icons.visibility_outlined,
+                                    ),
+                                    onPressed: () {
+                                      setState(() {
+                                        _obscurePassword = !_obscurePassword;
+                                      });
+                                    },
+                                  ),
                                 ),
-                                obscureText: true,
+                                obscureText: _obscurePassword,
                                 validator: (value) => value == null || value.length < 6 ? "La contraseña debe tener mínimo 6 caracteres" : null,
                               ),
 
@@ -495,7 +508,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                   _nameController.clear();
                                   _birthdateController.clear();
                                   _selectedBirthDate = null;
-                                  setState(() => _isLoginMode = !_isLoginMode);
+                                  setState(() {
+                                    _isLoginMode = !_isLoginMode;
+                                    _obscurePassword = true;
+                                  });
                                 },
                                 child: Text(_isLoginMode ? "¿No tienes cuenta? Regístrate aquí" : "¿Ya tienes una cuenta? Conéctate"),
                               ),

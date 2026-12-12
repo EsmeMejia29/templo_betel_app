@@ -19,6 +19,8 @@ class _RecuperarContraScreenState extends State<RecuperarContraScreen> {
   DateTime? _selectedBirthDate;
   bool _isLoading = false;
   bool _userVerified = false;
+  bool _obscureNewPassword = true;
+  bool _obscureConfirmPassword = true;
   String? _matchedProfileId;
 
   @override
@@ -253,11 +255,23 @@ class _RecuperarContraScreenState extends State<RecuperarContraScreen> {
                         // Nueva contraseña
                         TextFormField(
                           controller: _newPasswordController,
-                          obscureText: true,
-                          decoration: const InputDecoration(
+                          obscureText: _obscureNewPassword,
+                          decoration: InputDecoration(
                             labelText: "Nueva Contraseña",
-                            prefixIcon: Icon(Icons.lock_outline),
-                            border: OutlineInputBorder(),
+                            prefixIcon: const Icon(Icons.lock_outline),
+                            border: const OutlineInputBorder(),
+                            suffixIcon: IconButton(
+                              icon: Icon(
+                                _obscureNewPassword
+                                    ? Icons.visibility_off_outlined
+                                    : Icons.visibility_outlined,
+                              ),
+                              onPressed: () {
+                                setState(() {
+                                  _obscureNewPassword = !_obscureNewPassword;
+                                });
+                              },
+                            ),
                           ),
                           validator: (val) =>
                               val == null || val.length < 6
@@ -269,18 +283,29 @@ class _RecuperarContraScreenState extends State<RecuperarContraScreen> {
                         // Confirmar contraseña
                         TextFormField(
                           controller: _confirmPasswordController,
-                          obscureText: true,
-                          decoration: const InputDecoration(
+                          obscureText: _obscureConfirmPassword,
+                          decoration: InputDecoration(
                             labelText: "Confirmar Contraseña",
-                            prefixIcon: Icon(Icons.lock_outline),
-                            border: OutlineInputBorder(),
+                            prefixIcon: const Icon(Icons.lock_outline),
+                            border: const OutlineInputBorder(),
+                            suffixIcon: IconButton(
+                              icon: Icon(
+                                _obscureConfirmPassword
+                                    ? Icons.visibility_off_outlined
+                                    : Icons.visibility_outlined,
+                              ),
+                              onPressed: () {
+                                setState(() {
+                                  _obscureConfirmPassword = !_obscureConfirmPassword;
+                                });
+                              },
+                            ),
                           ),
                           validator: (val) =>
                               val == null || val.length < 6
                                   ? "Mínimo 6 caracteres"
                                   : null,
                         ),
-                        const SizedBox(height: 24),
 
                         _isLoading
                             ? const CircularProgressIndicator()
