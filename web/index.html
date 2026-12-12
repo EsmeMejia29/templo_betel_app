@@ -29,7 +29,7 @@
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="favicon.png"/>
 
-  <title>templo_betel_app</title>
+  <title>Templo Betel App</title>
   <link rel="manifest" href="manifest.json">
 
   <script defer src="/_vercel/insights/script.js"></script>
@@ -43,6 +43,60 @@
     For more details:
     * https://docs.flutter.dev/platform-integration/web/initialization
   -->
+
+  <script>
+    (function () {
+      let eventoInstalacion = null;
+      let oyenteDisponibilidad = null;
+
+      window.addEventListener('beforeinstallprompt', function (event) {
+        event.preventDefault();
+        eventoInstalacion = event;
+        if (typeof oyenteDisponibilidad === 'function') {
+          oyenteDisponibilidad(true);
+        }
+      });
+
+      window.addEventListener('appinstalled', function () {
+        eventoInstalacion = null;
+        if (typeof oyenteDisponibilidad === 'function') {
+          oyenteDisponibilidad(false);
+        }
+      });
+
+      window.temploBetelInstalacion = {
+        yaEstaInstalada: function () {
+          return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+        },
+        puedeInstalar: function () {
+          return eventoInstalacion !== null;
+        },
+        
+        puedeInstalar: function () {
+          return eventoInstalacion !== null;
+        },
+        registrarOyente: function (callback) {
+          oyenteDisponibilidad = callback;
+          if (eventoInstalacion !== null && typeof oyenteDisponibilidad === 'function') {
+            oyenteDisponibilidad(true);
+          }
+        },
+        solicitarInstalacion: async function () {
+          if (!eventoInstalacion) {
+            return 'no_disponible';
+          }
+          eventoInstalacion.prompt();
+          const resultado = await eventoInstalacion.userChoice;
+          eventoInstalacion = null;
+          if (typeof oyenteDisponibilidad === 'function') {
+            oyenteDisponibilidad(false);
+          }
+          return resultado && resultado.outcome ? resultado.outcome : 'desconocido';
+        }
+      };
+    })();
+  </script>
+
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>
