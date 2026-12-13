@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -21,6 +22,7 @@ class _HomeScreenState extends State<HomeScreen> {
     bool _avisoInstalacionOculto = false;
     bool _instalandoApp = false;
     bool _modalInstalacionMostrado = false;
+    Timer? _temporizadorModalInstalacion;
     int _currentIndex = 1;
     late Future<List<DevotionalReading>> _futureReadings;
 
@@ -42,15 +44,11 @@ class _HomeScreenState extends State<HomeScreen> {
         _futureReadings = _fetchCalendarAndProfileStats();
         _probarConexionDevocional();
         InstalacionPwaService.instancia.inicializar();
-        InstalacionPwaService.instancia.disponibleParaInstalar.addListener(_evaluarModalInstalacion);
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-            _evaluarModalInstalacion();
-        });
     }
 
     @override
     void dispose() {
-        InstalacionPwaService.instancia.disponibleParaInstalar.removeListener(_evaluarModalInstalacion);
+        _temporizadorModalInstalacion?.cancel();
         super.dispose();
     }
 
@@ -62,13 +60,14 @@ class _HomeScreenState extends State<HomeScreen> {
         final profileIdToRestore = savedProfileId ?? currentAuthUser?.id;
 
         if (profileIdToRestore != null && mounted) {
-            setState(() {
-                _activeProfileId = profileIdToRestore;
-                _isInitialized = false;
-                _futureReadings = _fetchCalendarAndProfileStats();
-            });
-        }
+      setState(() {
+        _activeProfileId = profileIdToRestore;
+        _isInitialized = false;
+        _futureReadings = _fetchCalendarAndProfileStats();
+      });
+      _programarModalInstalacion();
     }
+  }
 
     Future<void> _probarConexionDevocional() async {
         final devotionalService = DevotionalService();
@@ -334,9 +333,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 _futureReadings = _fetchCalendarAndProfileStats();
             }
         });
+        _programarModalInstalacion();
     }
 
     void _onLogout() async {
+        _temporizadorModalInstalacion?.cancel();
         final prefs = await SharedPreferences.getInstance();
         await prefs.remove('persisted_active_profile_id');
 
@@ -351,6 +352,22 @@ class _HomeScreenState extends State<HomeScreen> {
             _totalReadChapters = 0;
             _weeklyTracker = List.generate(7, (_) => false);
             _futureReadings = _fetchCalendarAndProfileStats();
+        });
+    }
+
+    void _programarModalInstalacion() {
+        if (!kIsWeb || _avisoInstalacionOculto || _modalInstalacionMostrado) {
+            return;
+        }
+        if (InstalacionPwaService.instancia.yaEstaInstalada()) {
+            return;
+        }
+        _temporizadorModalInstalacion?.cancel();
+        _temporizadorModalInstalacion = Timer(const Duration(minutes: 5), () {
+            if (!mounted || _activeProfileId == null) {
+                return;
+            }
+            _evaluarModalInstalacion();
         });
     }
 
